@@ -1,7 +1,8 @@
+      
 services:
   mysql:
     container_name: bisheng-mysql
-    image: mysql:8.0
+    image: cr.dataelem.com/mysql:8.0
     
     ports:
       - "3306:3306"
@@ -22,7 +23,7 @@ services:
 
   redis:
     container_name: bisheng-redis
-    image: redis:7.0.4
+    image: cr.dataelem.com/redis:7.0.4
     ports:
       - "6379:6379"
     environment:
@@ -38,9 +39,22 @@ services:
       retries: 3
     restart: on-failure
 
+  office:
+    container_name: bisheng-office
+    image: cr.dataelem.com/onlyoffice/documentserver:7.1.1
+    ports:
+      - "8701:80"
+    environment:
+      TZ: Asia/Shanghai
+      JWT_ENABLED: "false"
+    volumes:
+      - ${DOCKER_VOLUME_DIRECTORY:-.}/office/bisheng:/var/www/onlyoffice/documentserver/sdkjs-plugins/bisheng
+    command: bash -c "supervisorctl restart all"
+    restart: on-failure
+
   backend:
     container_name: bisheng-backend
-    image: dataelement/bisheng-backend:v2.4.0
+    image: cr.dataelem.com/dataelement/bisheng-backend:latest
     ports:
       - "7860:7860"
     environment:
@@ -75,10 +89,12 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      office:
+        condition: service_started
   
   backend_worker:
     container_name: bisheng-backend-worker
-    image: dataelement/bisheng-backend:v2.4.0
+    image: cr.dataelem.com/dataelement/bisheng-backend:latest
     environment:
       TZ: Asia/Shanghai
       BS_MILVUS_CONNECTION_ARGS: '{"host":"milvus","port":"19530","user":"","password":"","secure":false}'
@@ -105,11 +121,12 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-
+      office:
+        condition: service_started
 
   frontend:
     container_name: bisheng-frontend
-    image: dataelement/bisheng-frontend:v2.4.0
+    image: cr.dataelem.com/dataelement/bisheng-frontend:latest
     ports:
       - "3001:3001"
     environment:
@@ -123,7 +140,7 @@ services:
 
   elasticsearch:
     container_name: bisheng-es
-    image: docker.io/bitnamilegacy/elasticsearch:8.12.0
+    image: cr.dataelem.com/bitnami/elasticsearch:8.12.0
     user: root
     ports:
       - "9200:9200"
@@ -136,7 +153,7 @@ services:
 
   etcd:
     container_name: bisheng-milvus-etcd
-    image: quay.io/coreos/etcd:v3.5.5
+    image: cr.dataelem.com/quay.io/coreos/etcd:v3.5.5
     environment:
       ETCD_AUTO_COMPACTION_MODE: revision
       ETCD_AUTO_COMPACTION_RETENTION: "1000"
@@ -155,7 +172,7 @@ services:
 
   minio:
     container_name: bisheng-milvus-minio
-    image: minio/minio:RELEASE.2023-03-20T20-16-18Z
+    image: cr.dataelem.com/minio/minio:RELEASE.2023-03-20T20-16-18Z
     environment:
       MINIO_ACCESS_KEY: minioadmin
       MINIO_SECRET_KEY: minioadmin
@@ -175,7 +192,7 @@ services:
 
   milvus:
     container_name: bisheng-milvus-standalone
-    image: milvusdb/milvus:v2.5.10
+    image: cr.dataelem.com/milvusdb/milvus:v2.5.10
     command: ["milvus", "run", "standalone"]
     security_opt:
     - seccomp:unconfined
@@ -198,3 +215,5 @@ services:
     depends_on:
       - etcd
       - minio
+
+    

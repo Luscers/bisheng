@@ -14,6 +14,9 @@ const app_env = {
   BISHENG_HOST: '/admin'
 }
 // https://vitejs.dev/config/
+const proxyTarget = process.env.VITE_PROXY_TARGET || "http://192.168.106.120:3002";
+const fileServiceTarget = process.env.VITE_FILE_SERVICE_TARGET || "http://192.168.106.116:9000";
+
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, path.resolve(__dirname, '../'), ['VITE_']);
   return {
@@ -27,13 +30,8 @@ export default defineConfig(({ command, mode }) => {
       port: 4001,
       strictPort: false,
       proxy: {
-        // '^/api/': {
-        //   target: 'http://192.168.106.116:7861',
-        //   // target: 'http://localhost:3080',
-        //   changeOrigin: true,
-        // },
         '^(/workspace)?/bisheng': {
-          target: 'http://192.168.106.120:3002',
+          target: fileServiceTarget,
           changeOrigin: true,
           secure: false,
           rewrite: (path) => {
@@ -41,7 +39,7 @@ export default defineConfig(({ command, mode }) => {
           },
         },
         '/workspace/api': {
-          target: 'http://192.168.106.120:3002',
+          target: proxyTarget,
           changeOrigin: true,
           secure: false,
           ws: true,
@@ -55,7 +53,7 @@ export default defineConfig(({ command, mode }) => {
           },
         },
         '/workspace/tmp-dir': {
-          target: 'http://192.168.106.120:3002',
+          target: fileServiceTarget,
           changeOrigin: true,
           secure: false,
           rewrite: (path) => {

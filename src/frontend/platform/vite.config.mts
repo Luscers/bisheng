@@ -16,7 +16,7 @@ const app_env = { BASE_URL: '' } // /custom
 // Use environment variable to determine the target.
 const target = process.env.VITE_PROXY_TARGET || "http://192.168.106.120:3002";
 // const target = process.env.VITE_PROXY_TARGET || "http://192.168.106.120:3002";
-const fileServiceTarget = "http://192.168.106.116:9000";
+const fileServiceTarget = process.env.VITE_FILE_SERVICE_TARGET || "http://192.168.106.116:9000";
 
 // 公共代理配置
 const commonProxyOptions = {
